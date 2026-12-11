@@ -50,7 +50,19 @@ class Api:
 
     # ── الملفات ──
     @staticmethod
-    def _expand(paths):
+    def _outputs(src):
+        """مخرجات التفريغ الموجودة لملف: [{kind, path}] بترتيب العرض."""
+        src = Path(src)
+        cands = [("txt", ".txt"), ("partial", "_partial.txt"), ("timed", "_timed.txt"),
+                 ("srt", ".srt"), ("removed", "_removed.txt")]
+        out = [dict(kind=k, path=str(src.with_name(src.stem + suf))) for k, suf in cands]
+        out = [o for o in out if os.path.exists(o["path"])]
+        if any(o["kind"] == "txt" for o in out):          # النص الكامل يغني عن الجزئي
+            out = [o for o in out if o["kind"] != "partial"]
+        return out
+
+    @classmethod
+    def _expand(cls, paths):
         out = []
         for p in paths:
             p = Path(p)
@@ -58,8 +70,12 @@ class Api:
                 out += sorted(str(f) for f in p.rglob("*") if f.suffix.lower() in T.MEDIA_EXT)
             elif p.is_file() and p.suffix.lower() in T.MEDIA_EXT:
                 out.append(str(p))
-        return [dict(path=f, name=Path(f).name, size=os.path.getsize(f),
-                     done=Path(f).with_suffix(".txt").exists()) for f in out]
+        items = []
+        for f in out:
+            done = Path(f).with_suffix(".txt").exists()
+            items.append(dict(path=f, name=Path(f).name, size=os.path.getsize(f), done=done,
+                              outputs=cls._outputs(f) if done else []))
+        return items
 
     def pick_files(self):
         exts = ";".join(f"*{e}" for e in sorted(T.MEDIA_EXT))
@@ -211,6 +227,7 @@ class Api:
                 self._emit(type="file", id=fid, status=r["status"],
                            txt=str(r["txt"]), folder=str(r["folder"]),
                            sentences=r.get("sentences"), removed=r.get("removed_count", 0),
+                           outputs=self._outputs(it["path"]),
                            elapsed=r.get("elapsed"), duration=r.get("duration"))
             except Exception as e:
                 traceback.print_exc()
