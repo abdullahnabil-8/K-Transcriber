@@ -5,7 +5,8 @@
 **حوّل الصوت والفيديو إلى نص مكتوب، على جهازك.** بلا اشتراك، وبلا رفع لملفاتك إلى أي مكان. يدعم العربية والتركية والإنجليزية، ويكتشف اللغة بنفسه.
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ نزّل البرنامج لويندوز</b></a>
+  <a href="https://github.com/abdullahnabil-8/K-Transcriber/releases/latest/download/K-Transcriber-v0.2-windows.zip"><b>⬇ نزّل البرنامج لويندوز</b></a><br>
+  <sub>حمّل ملف <code>K-Transcriber-v0.2-windows.zip</code> · <a href="../../releases/latest">كل الإصدارات</a></sub>
 </p>
 
 ![طريقة الاستعمال من التنزيل إلى النتائج](docs/guide/demo.gif)
