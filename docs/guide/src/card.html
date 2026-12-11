@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Plex;font-weight:400;src:url({{FONTS}}/IBMPlexSansArabic-arabic-400.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Plex;font-weight:600;src:url({{FONTS}}/IBMPlexSansArabic-arabic-600.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Plex;font-weight:700;src:url({{FONTS}}/IBMPlexSansArabic-arabic-700.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:Plex;font-weight:400;src:url({{FONTS}}/IBMPlexSansArabic-latin-400.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Plex;font-weight:600;src:url({{FONTS}}/IBMPlexSansArabic-latin-600.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Plex;font-weight:700;src:url({{FONTS}}/IBMPlexSansArabic-latin-700.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+:root{--base:#F6F4EF;--ink:#151A2E;--ink2:#4A4F63;--ink3:#7A7F91;--main:#3949AB;--main-d:#2C3A92;--shadow:rgba(57,73,171,.32);--soft:rgba(57,73,171,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:860px;overflow:hidden}
+body{font-family:Plex,"Segoe UI",sans-serif;background:var(--base);color:var(--ink);position:relative}
+.pattern{position:absolute;inset:0;opacity:.07}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+.b1{bottom:-160px;left:-140px;width:520px;height:520px;background:#D8E0F6;opacity:.8}
+.b2{top:28%;left:-200px;width:420px;height:420px;background:#EBDDC6;opacity:.75}
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;padding:34px 48px 30px}
+header{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.num{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700;flex:none;
+  background:linear-gradient(160deg,#5466CC,var(--main) 55%,var(--main-d));
+  box-shadow:0 14px 26px var(--shadow),inset 5px 7px 12px rgba(255,255,255,.32),inset -5px -7px 14px rgba(0,0,0,.22)}
+h1{font-size:33px;font-weight:700;line-height:1.25}
+.sub{font-size:18px;color:var(--ink2);margin-top:2px}
+.of{position:absolute;left:48px;top:50px;font-size:15px;font-weight:600;color:var(--main);background:#fff;border-radius:999px;padding:6px 16px;direction:ltr;
+  box-shadow:0 10px 20px var(--soft),inset 3px 4px 8px #fff,inset -4px -6px 12px rgba(13,25,40,.08)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.win{height:100%;border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column;
+  box-shadow:0 30px 70px rgba(13,25,40,.16),0 0 0 1px rgba(13,25,40,.06)}
+.win .bar{height:30px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;font-size:13px;color:var(--ink2);border-bottom:1px solid #eee}
+.win .bar i{width:14px;height:14px;border-radius:4px;background:linear-gradient(160deg,#5466CC,var(--main-d))}
+.win img{height:calc(100% - 30px);width:auto;display:block}
+/* إطارات النظام (توضيحية) */
+.sys{height:100%;aspect-ratio:1080/740;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column;font-family:"Segoe UI",Plex,sans-serif;
+  box-shadow:0 30px 70px rgba(13,25,40,.16),0 0 0 1px rgba(13,25,40,.06)}
+.ring{outline:3px solid var(--main);outline-offset:3px;border-radius:8px;box-shadow:0 0 0 9px rgba(57,73,171,.14)}
+.cursor{position:absolute;width:26px;height:26px;pointer-events:none}
+</style>
+</head>
+<body>
+<svg class="pattern" width="100%" height="100%"><defs><pattern id="bg" width="120" height="120" patternUnits="userSpaceOnUse"><g fill="none" stroke="#3949AB" stroke-width="1.6"><polygon points="60,14 106,60 60,106 14,60"/><rect x="27.5" y="27.5" width="65" height="65"/><circle cx="60" cy="60" r="14"/><path d="M0 0L27.5 27.5M120 0L92.5 27.5M0 120L27.5 92.5M120 120L92.5 92.5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#bg)"/></svg>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="wrap">
+  <header>
+    <div class="num">{{N}}</div>
+    <div><h1>{{TITLE}}</h1><p class="sub">{{SUB}}</p></div>
+    <div class="of">{{N}} / {{TOTAL}}</div>
+  </header>
+  <div class="stage">{{BODY}}</div>
+</div>
+</body>
+</html>
