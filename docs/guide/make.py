@@ -75,9 +75,9 @@ def app_shots():
         shoot(page, TMP / f"{name}.png", 1080, 780)
 
 
-def cards():
+def cards(steps_file="steps.json", prefix="step"):
     tpl = (HERE / "src" / "card.html").read_text(encoding="utf-8")
-    steps = json.loads((HERE / "src" / "steps.json").read_text(encoding="utf-8"))
+    steps = json.loads((HERE / "src" / steps_file).read_text(encoding="utf-8"))
     for i, st in enumerate(steps, 1):
         if st.get("shot"):
             body = f'<div class="win"><div class="bar"><i></i><span>K-Transcriber — تفريغ الصوت إلى نص</span></div><img src="{(TMP / (st["shot"] + ".png")).as_uri()}"></div>'
@@ -85,23 +85,23 @@ def cards():
             body = (HERE / "src" / f"{st['frame']}.html").read_text(encoding="utf-8")
         page = TMP / f"card{i}.html"
         page.write_text(tpl.replace("{{N}}", str(i)).replace("{{TOTAL}}", str(len(steps)))
-                        .replace("{{TITLE}}", st["title"]).replace("{{SUB}}", st["sub"])
+                        .replace("{{TITLE}}", nowrap(st["title"])).replace("{{SUB}}", nowrap(st["sub"]))
                         .replace("{{BODY}}", body).replace("{{FONTS}}", (UI / "fonts").as_uri())
                         .replace("{{ASSETS}}", (ROOT / "assets").as_uri()), encoding="utf-8")
-        shoot(page, OUT / f"step-{i}.png", 1280, 860)
-        print("✔", f"step-{i}.png", st["title"])
+        shoot(page, OUT / f"{prefix}-{i}.png", 1280, 860)
+        print("✔", f"{prefix}-{i}.png", st["title"])
     return len(steps)
 
 
-def gif(n):
+def gif(n, prefix="step", name="demo.gif", ms=2600):
     from PIL import Image
     frames = []
     for i in range(1, n + 1):
-        im = Image.open(OUT / f"step-{i}.png").convert("RGB")
+        im = Image.open(OUT / f"{prefix}-{i}.png").convert("RGB")
         im = im.resize((960, round(im.height * 960 / im.width)), Image.LANCZOS)
         frames.append(im.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
-    frames[0].save(OUT / "demo.gif", save_all=True, append_images=frames[1:], duration=2600, loop=0, optimize=True)
-    print("✔ demo.gif", f"{(OUT / 'demo.gif').stat().st_size / 1e6:.1f} MB")
+    frames[0].save(OUT / name, save_all=True, append_images=frames[1:], duration=ms, loop=0, optimize=True)
+    print("✔", name, f"{(OUT / name).stat().st_size / 1e6:.1f} MB")
 
 
 # ── نسخة عمودية لحالة واتساب (1080×1920): بداية، ثماني خطوات، خاتمة ──
@@ -112,7 +112,7 @@ STORY_TIMES = (2.5, 3.5, 4.0)          # البداية، كل خطوة، الخ
 def nowrap(text):
     """أسماء الملفات اللاتينية لا تنكسر بين سطرين."""
     import re
-    return re.sub(r"[A-Za-z0-9][A-Za-z0-9._ -]*[A-Za-z0-9]", lambda m: f'<bdi style="white-space:nowrap">{m.group(0)}</bdi>', text)
+    return re.sub(r"(?:\./|--)?[A-Za-z0-9][A-Za-z0-9._/ -]*[A-Za-z0-9]", lambda m: f'<span class="{"cmd" if m.group(0).startswith(("./", "--", "sh ", "cd")) else "ltr"}">{m.group(0)}</span>', text)
 
 
 def story():
@@ -174,6 +174,8 @@ def story():
 if __name__ == "__main__":
     if "--story" in sys.argv:          # من صور الخطوات الموجودة، دون إعادة تصويرها
         story()
+    elif "--mac" in sys.argv:          # خطوات الماك (سطر الأوامر)، كلها رسوم توضيحية
+        gif(cards("mac-steps.json", "mac"), "mac", "mac.gif", 4000)
     else:
         app_shots()
         gif(cards())

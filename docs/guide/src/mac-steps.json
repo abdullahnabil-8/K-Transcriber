@@ -1,0 +1,9 @@
+[
+  {"frame": "mac/python", "title": "ثبّت Python (مرة واحدة)", "sub": "من python.org/downloads اضغط Download، ثم افتح الملف المنزَّل وثبّته كأي برنامج."},
+  {"frame": "mac/download", "title": "نزّل البرنامج", "sub": "من صفحة Releases اضغط Source code (zip)، فيظهر مجلد K-Transcriber-0.2 في Downloads."},
+  {"frame": "mac/terminal", "title": "افتح Terminal داخل المجلد", "sub": "Terminal برنامج موجود في كل ماك. افتحه، واكتب cd ثم اسحب المجلد إليه، واضغط Enter."},
+  {"frame": "mac/install", "title": "ثبّت البرنامج (مرة واحدة)", "sub": "انسخ الأمر sh install.sh والصقه في Terminal، واضغط Enter، وانتظر «تم التثبيت»."},
+  {"frame": "mac/run", "title": "اسحب ملف الصوت", "sub": "اكتب ./transcribe.sh واضغط Enter، ثم اسحب ملف الصوت إلى النافذة واضغط Enter."},
+  {"frame": "mac/progress", "title": "انتظر التفريغ", "sub": "أول مرة ينزل النموذج (1.6 GB). بعدها ترى شريط التقدّم والوقت المتبقي."},
+  {"frame": "mac/results", "title": "الملفات بجانب ملفك", "sub": "النص الكامل، والنص بالتوقيت، وملف الترجمة، في المجلد نفسه."}
+]
