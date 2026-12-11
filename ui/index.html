@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مُفرِّغ</title>
+<style>
+/* ── الخط ── */
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/IBMPlexSansArabic-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:Plex;font-weight:500;src:url(fonts/IBMPlexSansArabic-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/IBMPlexSansArabic-arabic-600.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/IBMPlexSansArabic-arabic-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/IBMPlexSansArabic-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+@font-face{font-family:Plex;font-weight:500 600;src:url(fonts/IBMPlexSansArabic-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/IBMPlexSansArabic-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-21FF,U+2212,U+2215}
+
+/* ── الهوية: رملي ونيلي ── */
+:root{
+  --base:#F6F4EF; --blob1:#D8E0F6; --blob2:#EBDDC6;
+  --ink:#151A2E; --ink2:#4A4F63; --ink3:#7A7F91;
+  --main:#3949AB; --main-d:#2C3A92; --main-shadow:rgba(57,73,171,.32); --main-soft:rgba(57,73,171,.14);
+  --ok:#2F7D4F; --warn:#B4531A; --err:#B3261E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Plex,"Segoe UI",Tahoma,sans-serif;background:var(--base);color:var(--ink);overflow:hidden;
+  -webkit-font-smoothing:antialiased;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+
+/* الخلفية: بقعتان + زخرفة */
+.blob{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.blob.b1{bottom:-160px;left:-140px;width:460px;height:460px;background:var(--blob1);opacity:.75}
+.blob.b2{top:30%;left:-180px;width:380px;height:380px;background:var(--blob2);opacity:.7}
+.pattern{position:fixed;inset:0;opacity:.07;pointer-events:none;z-index:0}
+
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:20px;padding:26px 30px 28px}
+
+/* ── زجاج وصلصال ── */
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.4));
+  backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);
+  border:2px solid rgba(255,255,255,.92);border-radius:34px;
+  box-shadow:0 30px 70px rgba(13,25,40,.09),inset 0 2px 1px #fff,inset 0 -12px 32px rgba(255,255,255,.4)}
+.glass-sm{background:rgba(255,255,255,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:2px solid rgba(255,255,255,.95);border-radius:18px;box-shadow:0 10px 24px rgba(13,25,40,.07)}
+.clay{background:linear-gradient(160deg,#4A5BC0,var(--main) 55%,var(--main-d));color:#fff;border-radius:999px;font-weight:600;
+  box-shadow:0 14px 28px var(--main-shadow),inset 4px 6px 10px rgba(255,255,255,.32),inset -4px -6px 12px rgba(0,0,0,.2);
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s}
+.clay:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.clay:active{transform:translateY(1px);box-shadow:0 6px 14px var(--main-shadow),inset 4px 6px 10px rgba(255,255,255,.25),inset -4px -6px 12px rgba(0,0,0,.25)}
+.clay-light{background:#fff;color:var(--main);border-radius:999px;font-weight:600;
+  box-shadow:0 12px 24px var(--main-soft),inset 3px 4px 8px #fff,inset -4px -6px 12px rgba(13,25,40,.08);
+  transition:transform .15s ease}
+.clay-light:hover{transform:translateY(-1px)}
+.clay-light:active{transform:translateY(1px)}
+.mark{width:44px;height:9px;border-radius:999px;background:var(--main);
+  box-shadow:0 6px 12px var(--main-shadow),inset 2px 3px 5px rgba(255,255,255,.35),inset -2px -3px 6px rgba(0,0,0,.2)}
+
+/* ── الرأس ── */
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#5466CC,var(--main) 55%,var(--main-d));
+  box-shadow:0 14px 26px var(--main-shadow),inset 5px 7px 12px rgba(255,255,255,.32),inset -5px -7px 14px rgba(0,0,0,.22)}
+.brand h1{font-size:27px;font-weight:700;line-height:1.1}
+.brand p{font-size:14px;color:var(--ink2);margin-top:3px}
+.chips{display:flex;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:13.5px}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(47,125,79,.15)}
+.chip.cpu .dot{background:var(--main);box-shadow:0 0 0 3px var(--main-soft)}
+
+/* ── الجسم ── */
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:20px}
+.stage{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;padding:26px}
+
+/* منطقة الإفلات */
+.drop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
+  border:2px dashed rgba(57,73,171,.22);border-radius:26px;transition:background .2s,border-color .2s}
+.drop .icon{width:112px;height:112px;border-radius:34px;display:grid;place-items:center;margin-bottom:8px;
+  background:linear-gradient(160deg,#fff,#EEF1FB);
+  box-shadow:0 22px 40px rgba(57,73,171,.18),inset 6px 8px 14px #fff,inset -8px -10px 18px rgba(57,73,171,.12)}
+.drop h2{font-size:25px;font-weight:700}
+.drop .sub{font-size:15px;color:var(--ink2)}
+.drop .btns{display:flex;gap:12px;margin-top:10px}
+.btn{padding:12px 26px;font-size:15px}
+.drop .formats{font-size:12.5px;color:var(--ink3);margin-top:12px;direction:ltr}
+body.dragging .drop,body.dragging .list-wrap{background:rgba(57,73,171,.06);border-color:rgba(57,73,171,.55)}
+
+/* قائمة الملفات */
+.list-wrap{flex:1;display:none;flex-direction:column;min-height:0;border:2px solid transparent;border-radius:26px;margin:-8px;padding:8px}
+.has-items .drop{display:none}
+.has-items .list-wrap{display:flex}
+.list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.list-head h3{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px}
+.list-head h3 .count{font-size:13px;color:var(--main);background:#fff;border-radius:999px;padding:2px 11px;
+  box-shadow:inset 2px 3px 6px #fff,inset -3px -4px 8px rgba(13,25,40,.07),0 6px 12px var(--main-soft)}
+.list-head .tools{display:flex;gap:8px}
+.btn-s{padding:8px 16px;font-size:13.5px}
+.list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:2px 2px 6px 8px}
+.list::-webkit-scrollbar{width:8px}
+.list::-webkit-scrollbar-thumb{background:rgba(57,73,171,.18);border-radius:8px}
+
+.item{padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.item .ficon{grid-row:span 2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff;
+  box-shadow:0 8px 16px var(--main-soft),inset 2px 3px 6px #fff,inset -3px -4px 8px rgba(13,25,40,.07)}
+.item .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;min-width:0}
+.item .name b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.item .name small{flex:none;font-size:11px;font-weight:600;color:var(--main);background:rgba(57,73,171,.08);border-radius:6px;padding:1px 7px;direction:ltr}
+.item .meta{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden}
+.item .meta .st{font-weight:600}
+.item.done .meta .st{color:var(--ok)} .item.error .meta .st{color:var(--err)} .item.stopped .meta .st{color:var(--warn)}
+.item .acts{grid-row:span 2;display:flex;gap:6px;align-items:center}
+.icon-btn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--ink2);transition:background .15s,color .15s}
+.icon-btn:hover{background:rgba(57,73,171,.09);color:var(--main)}
+.act{padding:7px 14px;font-size:13px}
+.bar{grid-column:2/4;height:10px;border-radius:999px;background:rgba(57,73,171,.08);margin-top:8px;overflow:hidden;
+  box-shadow:inset 1px 2px 4px rgba(13,25,40,.08);display:none}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#5466CC,var(--main));
+  box-shadow:inset 1px 2px 3px rgba(255,255,255,.4);transition:width .4s ease}
+.item.running .bar{display:block}
+.live{grid-column:2/4;font-size:13.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  unicode-bidi:plaintext;text-align:right;margin-top:4px;display:none}
+.item.running .live:not(:empty){display:block}
+
+/* ── اللوح الجانبي ── */
+aside{display:flex;flex-direction:column;gap:16px;padding:22px 20px;min-height:0;overflow-y:auto}
+.sec h4{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:10px 8px;border-radius:14px;font-size:14px;font-weight:500;text-align:center;color:var(--ink2);
+  background:rgba(255,255,255,.55);border:1.5px solid rgba(255,255,255,.95);transition:all .15s}
+.opt:hover{color:var(--main)}
+.opt.on{background:#fff;color:var(--main);font-weight:600;
+  box-shadow:0 10px 20px var(--main-soft),inset 2px 3px 6px #fff,inset -3px -4px 8px rgba(13,25,40,.06);border-color:#fff}
+.models{display:flex;flex-direction:column;gap:8px}
+.model{display:flex;align-items:center;gap:12px;padding:9px 14px;text-align:right}
+.model .radio{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid rgba(57,73,171,.3);background:#fff}
+.model.on .radio{border:5px solid var(--main)}
+.model .t{font-size:14px;font-weight:600;color:var(--ink)} .model.on .t{color:var(--main)}
+.model .d{font-size:12px;color:var(--ink3);margin-top:1px}
+.model .tag{margin-inline-start:auto;font-size:11px;font-weight:600;color:var(--ok);white-space:nowrap}
+textarea{width:100%;height:58px;overflow:hidden;resize:none;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.6;
+  background:rgba(255,255,255,.6);border:1.5px solid rgba(255,255,255,.95);outline:none;user-select:text;
+  box-shadow:inset 2px 3px 6px rgba(13,25,40,.05)}
+textarea:focus{border-color:rgba(57,73,171,.4);background:#fff}
+textarea::placeholder{color:var(--ink3)}
+.hint{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.6}
+
+.go{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.model-box{padding:12px 16px;display:none;margin-bottom:12px}
+.model-box.show{display:block}
+.model-box .t{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.model-box .t span:last-child{color:var(--ink2);font-weight:500}
+.model-box .bar{display:block;margin-top:8px}
+.model-box.loading .bar i{width:35%!important;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(200%)}100%{transform:translateX(-300%)}}
+.start{width:100%;padding:16px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.start:disabled{filter:grayscale(.6) opacity(.55);cursor:default;transform:none}
+.start.stop{background:#fff;color:var(--err);box-shadow:0 12px 24px rgba(179,38,30,.14),inset 3px 4px 8px #fff,inset -4px -6px 12px rgba(13,25,40,.08)}
+.privacy{font-size:12px;color:var(--ink3);text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* تنبيه */
+.toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9;
+  padding:14px 22px;max-width:620px;font-size:14px;font-weight:500;line-height:1.7;transition:all .25s ease;display:flex;gap:10px;align-items:flex-start}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast.err{color:var(--err)}
+</style>
+</head>
+<body>
+<svg class="pattern" aria-hidden="true" width="100%" height="100%"><defs><pattern id="bg" width="120" height="120" patternUnits="userSpaceOnUse"><g fill="none" stroke="#3949AB" stroke-width="1.6"><polygon points="60,14 106,60 60,106 14,60"/><rect x="27.5" y="27.5" width="65" height="65"/><circle cx="60" cy="60" r="14"/><path d="M0 0L27.5 27.5M120 0L92.5 27.5M0 120L27.5 92.5M120 120L92.5 92.5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#bg)"/></svg>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+      </div>
+      <div>
+        <h1>مُفرِّغ</h1>
+        <p>حوّل الصوت والفيديو إلى نص مكتوب، على جهازك</p>
+      </div>
+    </div>
+    <div class="chips">
+      <div class="chip clay-light cpu" id="devChip"><span class="dot"></span><span id="devText">يفحص الجهاز…</span></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage glass" id="stage">
+      <div class="drop">
+        <div class="icon">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#3949AB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+        </div>
+        <div class="mark"></div>
+        <h2>اسحب ملفات الصوت أو الفيديو هنا</h2>
+        <p class="sub">ملف واحد أو عدة ملفات أو مجلد كامل. النص يُحفظ بجانب كل ملف.</p>
+        <div class="btns">
+          <button class="clay btn" onclick="pickFiles()">اختر ملفات</button>
+          <button class="clay-light btn" onclick="pickFolder()">اختر مجلدًا</button>
+        </div>
+        <p class="formats">mp3 · wav · m4a · ogg · opus · flac · mp4 · mkv · mov · webm …</p>
+      </div>
+
+      <div class="list-wrap">
+        <div class="list-head">
+          <h3>الملفات <span class="count" id="count">0</span></h3>
+          <div class="tools">
+            <button class="clay-light btn-s" onclick="pickFiles()" id="addBtn">أضف ملفات</button>
+            <button class="clay-light btn-s" onclick="clearList()" id="clearBtn">أفرغ القائمة</button>
+          </div>
+        </div>
+          <div class="model-box glass-sm" id="modelBox">
+          <div class="t"><span id="mbTitle">تنزيل النموذج</span><span id="mbLabel" dir="ltr"></span></div>
+          <div class="bar"><i id="mbBar"></i></div>
+          <div class="hint" id="mbHint">مرة واحدة فقط، وبعدها يعمل البرنامج بلا إنترنت.</div>
+        </div>
+        <div class="list" id="list"></div>
+      </div>
+    </section>
+
+    <aside class="glass">
+      <div class="sec">
+        <h4>لغة الكلام</h4>
+        <div class="seg" id="langs">
+          <button class="opt" data-v="ar">العربية</button>
+          <button class="opt" data-v="tr">التركية</button>
+          <button class="opt" data-v="en">الإنجليزية</button>
+          <button class="opt" data-v="auto">يكتشفها بنفسه</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4>الدقة والسرعة</h4>
+        <div class="models" id="models">
+          <button class="model glass-sm" data-v="turbo"><span class="radio"></span><span><div class="t">سريع ودقيق</div><div class="d">الأنسب لأغلب الأجهزة · <bdi dir="ltr">1.6 GB</bdi></div></span><span class="tag"></span></button>
+          <button class="model glass-sm" data-v="large-v3"><span class="radio"></span><span><div class="t">الأدق</div><div class="d">أبطأ بكثير · <bdi dir="ltr">3 GB</bdi></div></span><span class="tag"></span></button>
+          <button class="model glass-sm" data-v="small"><span class="radio"></span><span><div class="t">خفيف</div><div class="d">للأجهزة الضعيفة · <bdi dir="ltr">480 MB</bdi></div></span><span class="tag"></span></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4>كلمات مساعدة <span style="font-weight:400;color:var(--ink3);font-size:12px">(اختياري)</span></h4>
+        <textarea id="hot" placeholder="أسماء تتكرر في المقطع، مثل: ابن تيمية، الطحاوية"></textarea>
+      </div>
+
+      <div class="go">
+        <button class="clay start" id="startBtn" onclick="toggleRun()" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="startIcon"><path d="M17 12 8 18V6z"/></svg>
+          <span id="startText">ابدأ التفريغ</span>
+        </button>
+        <div class="privacy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          ملفاتك لا تغادر جهازك
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="toast glass-sm" id="toast"></div>
+
+<script>
+const ICON = {
+  audio:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3949AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  video:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3949AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>',
+  remove:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  folder:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  play:'<path d="M17 12 8 18V6z"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',
+};
+const VIDEO = ['.mp4','.mkv','.mov','.avi','.webm','.3gp'];
+const S = {items:[], running:false, nextId:1, lang:'ar', model:'turbo', cached:{}};
+const $ = id => document.getElementById(id);
+const api = () => window.pywebview.api;
+
+const hms = t => { t = Math.max(0, Math.round(t||0)); const h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+  return (h? String(h).padStart(2,'0')+':' : '') + String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); };
+const mb = b => b>=1e9 ? (b/1e9).toFixed(1)+' GB' : Math.max(1,Math.round(b/1e6))+' MB';
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ar = n => String(Math.round(Number(n)||0));
+
+/* ── الإعدادات المحفوظة ── */
+function loadPrefs(){
+  try{ const p = JSON.parse(localStorage.getItem('prefs')||'{}');
+    if(p.lang) S.lang=p.lang; if(p.model) S.model=p.model; if(p.hot) $('hot').value=p.hot; }catch(e){}
+}
+function savePrefs(){ localStorage.setItem('prefs', JSON.stringify({lang:S.lang, model:S.model, hot:$('hot').value})); }
+function paintOpts(){
+  document.querySelectorAll('#langs .opt').forEach(b => b.classList.toggle('on', b.dataset.v===S.lang));
+  document.querySelectorAll('#models .model').forEach(b => {
+    b.classList.toggle('on', b.dataset.v===S.model);
+    b.querySelector('.tag').textContent = S.cached[b.dataset.v] ? 'منزَّل ✓' : '';
+  });
+}
+document.querySelectorAll('#langs .opt').forEach(b => b.onclick = () => { if(S.running) return; S.lang=b.dataset.v; paintOpts(); savePrefs(); });
+document.querySelectorAll('#models .model').forEach(b => b.onclick = () => { if(S.running) return; S.model=b.dataset.v; paintOpts(); savePrefs(); });
+$('hot').addEventListener('input', savePrefs);
+
+/* ── القائمة ── */
+function addItems(list){
+  let added = 0;
+  for(const f of list){
+    if(S.items.some(x => x.path===f.path)) continue;
+    S.items.push({...f, id:S.nextId++, status: f.done ? 'skipped' : 'waiting'});
+    added++;
+  }
+  render();
+  return added;
+}
+async function pickFiles(){ if(S.running) return; addItems(await api().pick_files()); }
+async function pickFolder(){
+  if(S.running) return;
+  const r = await api().pick_folder();
+  if(!r.length) toast('لم أجد في المجلد ملفات صوت أو فيديو.');
+  addItems(r);
+}
+function clearList(){ if(S.running) return; S.items=[]; render(); }
+function removeItem(id){ if(S.running) return; S.items = S.items.filter(x => x.id!==id); render(); }
+function redo(id){ const it = S.items.find(x => x.id===id); if(!it || S.running) return; it.status='waiting'; it.force=true; render(); }
+
+function statusLine(it){
+  switch(it.status){
+    case 'waiting': return `<span class="st">في الانتظار</span><span>· <bdi dir="ltr">${mb(it.size)}</bdi></span>`;
+    case 'skipped': return `<span class="st" style="color:var(--ink2)">مُفرَّغ سابقًا</span><span>· النص موجود بجانب الملف</span>`;
+    case 'running':
+      if(it.p==null) return `<span class="st" style="color:var(--main)">يبدأ…</span>`;
+      return `<span class="st" style="color:var(--main)">${ar(Math.floor(it.p*100))}%</span>`
+        + `<span>· مضى ${hms(it.elapsed)}</span>`
+        + (it.eta!=null ? `<span>· متبقٍّ ≈ ${hms(it.eta)}</span>` : '')
+        + `<span>· ${ar(it.n||0)} جملة</span>`;
+    case 'done': return `<span class="st">✔ انتهى</span><span>· ${ar(it.sentences||0)} جملة في ${hms(it.elapsed)}</span>`
+        + (it.removed ? `<span>· حُذف ${ar(it.removed)} مقطع مشبوه</span>` : '');
+    case 'stopped': return `<span class="st">أُوقف</span><span>· ما فُرِّغ محفوظ</span>`;
+    case 'error': return `<span class="st">تعذّر</span><span title="${esc(it.msg)}">· ${esc(it.msg)}</span>`;
+  }
+  return '';
+}
+function actions(it){
+  if(S.running) return '';
+  const txt = it.txt || it.path.replace(/\.[^.\\\/]+$/, '.txt');
+  switch(it.status){
+    case 'done': case 'stopped':
+      return `<button class="clay act" onclick="api().open_path(${esc(JSON.stringify(txt))})">افتح النص</button>
+              <button class="icon-btn" title="أظهره في المجلد" onclick="api().reveal(${esc(JSON.stringify(txt))})">${ICON.folder}</button>`;
+    case 'skipped':
+      return `<button class="clay-light act" onclick="api().open_path(${esc(JSON.stringify(txt))})">افتح النص</button>
+              <button class="clay-light act" onclick="redo(${it.id})">أعد التفريغ</button>`;
+    case 'error': return `<button class="clay-light act" onclick="redo(${it.id})">أعد المحاولة</button>
+              <button class="icon-btn" title="أزله" onclick="removeItem(${it.id})">${ICON.remove}</button>`;
+    default: return `<button class="icon-btn" title="أزله من القائمة" onclick="removeItem(${it.id})">${ICON.remove}</button>`;
+  }
+}
+function rowHTML(it){
+  const ext = (it.name.match(/\.[^.]+$/)||[''])[0].toLowerCase();
+  return `<div class="ficon">${VIDEO.includes(ext) ? ICON.video : ICON.audio}</div>
+    <div class="name" title="${esc(it.path)}"><b>${esc(it.name.slice(0, it.name.length-ext.length) || it.name)}</b>${ext ? `<small>${esc(ext.slice(1))}</small>` : ''}</div>
+    <div class="acts">${actions(it)}</div>
+    <div class="meta">${statusLine(it)}</div>
+    <div class="bar"><i style="width:${(it.p||0)*100}%"></i></div>
+    <div class="live">${esc(it.last||'')}</div>`;
+}
+function render(){
+  $('stage').classList.toggle('has-items', S.items.length>0);
+  $('count').textContent = ar(S.items.length);
+  const list = $('list');
+  list.innerHTML = '';
+  for(const it of S.items){
+    const el = document.createElement('div');
+    el.className = `item glass-sm ${it.status}`; el.id = 'it'+it.id;
+    el.innerHTML = rowHTML(it);
+    list.appendChild(el);
+  }
+  $('addBtn').disabled = $('clearBtn').disabled = S.running;
+  updateStart();
+}
+function updateRow(it){
+  const el = $('it'+it.id); if(!el) return render();
+  el.className = `item glass-sm ${it.status}`;
+  el.querySelector('.meta').innerHTML = statusLine(it);
+  el.querySelector('.bar i').style.width = ((it.p||0)*100)+'%';
+  el.querySelector('.live').textContent = it.last||'';
+  el.querySelector('.acts').innerHTML = actions(it);
+}
+function pending(){ return S.items.filter(x => x.status==='waiting'); }
+function updateStart(){
+  const btn = $('startBtn');
+  btn.classList.toggle('stop', S.running);
+  btn.classList.toggle('clay', !S.running);
+  $('startIcon').innerHTML = S.running ? ICON.stop : ICON.play;
+  const n = pending().length;
+  $('startText').textContent = S.running ? 'أوقف' : (n>1 ? `ابدأ تفريغ ${ar(n)} ملفات` : 'ابدأ التفريغ');
+  btn.disabled = !S.running && n===0;
+}
+
+/* ── التشغيل ── */
+async function toggleRun(){
+  if(S.running){ api().stop(); $('startText').textContent='يتوقف بعد الجملة الحالية…'; $('startBtn').disabled=true; return; }
+  const todo = pending(); if(!todo.length) return;
+  S.running = true; render();
+  const ok = await api().start(todo.map(x => ({id:x.id, path:x.path, force:!!x.force})),
+                               {lang:S.lang, model:S.model, hot:$('hot').value});
+  if(!ok){ S.running=false; render(); }
+}
+
+window.onEvent = ev => {
+  if(ev.type==='file'){
+    const it = S.items.find(x => x.id===ev.id); if(!it) return;
+    Object.assign(it, ev); it.force = false;
+    if(ev.status!=='running') it.last='';
+    updateRow(it);
+  } else if(ev.type==='model'){
+    const box = $('modelBox');
+    if(ev.phase==='download'){
+      box.className='model-box glass-sm show';
+      $('mbTitle').textContent='تنزيل النموذج'; $('mbLabel').textContent=ev.label;
+      $('mbBar').style.width=(ev.p*100)+'%';
+      $('mbHint').textContent = 'مرة واحدة فقط، وبعدها يعمل البرنامج بلا إنترنت.' + (ev.eta ? ` متبقٍّ ≈ ${hms(ev.eta)}` : '');
+    } else if(ev.phase==='load'){
+      box.className='model-box glass-sm show loading';
+      $('mbTitle').textContent='تجهيز النموذج'; $('mbLabel').textContent='';
+      $('mbHint').textContent='ثوانٍ قليلة…';
+      S.cached[ev.key]=true; paintOpts();
+    } else {
+      box.className='model-box glass-sm';
+      setDevice(ev.where.includes('GPU'));
+    }
+  } else if(ev.type==='fatal'){
+    $('modelBox').className='model-box glass-sm';
+    S.running=false; render(); toast(ev.msg, true);
+  } else if(ev.type==='all_done'){
+    S.running=false; render();
+    const done = S.items.filter(x => x.status==='done').length;
+    if(!ev.stopped && done) toast(`انتهى التفريغ ✔ النصوص محفوظة بجانب ملفاتها.`);
+  } else if(ev.type==='dropped'){
+    document.body.classList.remove('dragging');
+    if(S.running) return;
+    if(ev.rejected) toast('هذه ليست ملفات صوت أو فيديو.');
+    addItems(ev.items);
+  }
+};
+
+function setDevice(gpu){
+  $('devChip').classList.toggle('cpu', !gpu);
+  $('devText').textContent = gpu ? 'يعمل على كرت الشاشة' : 'يعمل على المعالج';
+}
+
+let toastT;
+function toast(msg, err){
+  const t=$('toast'); t.textContent=msg; t.className='toast glass-sm show'+(err?' err':'');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), err?9000:4500);
+}
+
+/* السحب: إبراز المنطقة فقط؛ المسارات تصل من بايثون */
+let dragDepth = 0;
+document.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', () => { if(--dragDepth<=0){ dragDepth=0; document.body.classList.remove('dragging'); }});
+document.addEventListener('drop', () => { dragDepth=0; document.body.classList.remove('dragging'); });
+
+window.addEventListener('pywebviewready', async () => {
+  loadPrefs(); paintOpts(); render();
+  const info = await api().system_info();
+  S.cached = info.cached; paintOpts();
+  setDevice(info.gpu);
+  if(info.old_gpu) $('devText').textContent = 'يعمل على المعالج (كرت الشاشة قديم)';
+});
+</script>
+</body>
+</html>

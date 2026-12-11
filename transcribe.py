@@ -25,7 +25,12 @@ for _s in (sys.stdout, sys.stderr):
     try: _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception: pass
 
-HERE = Path(__file__).resolve().parent
+# بجانب السكربت، أو بجانب ملف exe في نسخة التطبيق
+HERE = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+
+
+class TranscribeError(Exception):
+    """خطأ يُعرض للمستخدم كما هو."""
 MEDIA_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".opus", ".flac", ".wma", ".amr",
              ".mp4", ".mkv", ".mov", ".avi", ".webm", ".3gp"}
 
@@ -112,16 +117,20 @@ def gpu_compute_type():
     return next((t for t in ("float16", "int8_float16", "int8") if t in types), None), True
 
 
-def load_model(name, device):
+def _print(msg):
+    print(msg, flush=True)
+
+
+def load_model(name, device, log=_print):
     from faster_whisper import WhisperModel
-    print(f"تحميل النموذج «{name}» … (أول مرة يُنزَّل من الإنترنت: turbo ≈ 1.6GB، large-v3 ≈ 3GB)", flush=True)
+    log(f"تحميل النموذج «{name}» … (أول مرة يُنزَّل من الإنترنت: turbo ≈ 1.6GB، large-v3 ≈ 3GB)")
     if device in ("auto", "cuda"):
         import numpy as np
         ct, has_gpu = gpu_compute_type()
         if has_gpu and not ct:
-            print("  كرت الشاشة قديم لا يدعم التسريع ← المعالج", flush=True)
+            log("  كرت الشاشة قديم لا يدعم التسريع ← المعالج")
             if device == "cuda":
-                sys.exit("كرت الشاشة لا يدعم float16/int8.")
+                raise TranscribeError("كرت الشاشة لا يدعم float16/int8.")
         if ct:
             add_nvidia_libs()
             try:
@@ -131,16 +140,16 @@ def load_model(name, device):
             except Exception as e:
                 if device == "cuda":
                     raise
-                print(f"  كرت الشاشة غير متاح ({str(e).splitlines()[0][:90]}) ← المعالج", flush=True)
+                log(f"  كرت الشاشة غير متاح ({str(e).splitlines()[0][:90]}) ← المعالج")
         elif device == "cuda":
-            sys.exit("لا يوجد كرت شاشة NVIDIA.")
+            raise TranscribeError("لا يوجد كرت شاشة NVIDIA.")
     m = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
     return m, "المعالج (CPU)"
 
 
 def hotwords(a):
     parts = []
-    pf = Path(a.prompt_file) if a.prompt_file else HERE / "prompt.txt"
+    pf = Path(a.prompt_file) if getattr(a, "prompt_file", None) else HERE / "prompt.txt"
     if pf.exists():
         parts += [l.strip() for l in pf.read_text(encoding="utf-8").splitlines()
                   if l.strip() and not l.lstrip().startswith("#")]
@@ -157,26 +166,33 @@ def bar(p, elapsed, n):
     sys.stdout.flush()
 
 
-def transcribe(model, src, a, hot):
+def transcribe(model, src, a, hot, on_progress=None, should_stop=None, log=_print):
+    """يفرّغ ملفًا واحدًا. on_progress(نسبة، ثوانٍ مضت، عدد الجمل، آخر جملة) و should_stop() للواجهة.
+    يعيد قاموسًا: status = done | stopped | skipped، ومسارات المخرجات."""
     out = Path(a.out) if a.out else src.parent
     out.mkdir(parents=True, exist_ok=True)
     stem = out / src.stem
     p_txt, p_timed, p_srt, p_rm = (Path(f"{stem}{s}") for s in (".txt", "_timed.txt", ".srt", "_removed.txt"))
+    result = dict(txt=p_txt, timed=p_timed, srt=p_srt, removed=None, folder=out)
     if p_txt.exists() and not a.force:
-        print(f"⏭  {src.name}: مُفرَّغ سابقًا ({p_txt.name}). استعمل --force لإعادته.")
-        return
+        log(f"⏭  {src.name}: مُفرَّغ سابقًا ({p_txt.name}). استعمل --force لإعادته.")
+        return dict(result, status="skipped")
+    if on_progress is None:
+        on_progress = lambda p, el, n, last: bar(p, el, n)
 
-    print(f"\n▶ {src.name}", flush=True)
+    log(f"\n▶ {src.name}")
     segments, info = model.transcribe(
         str(src), language=None if a.lang == "auto" else a.lang, beam_size=5,
         vad_filter=not a.no_vad, vad_parameters=dict(min_silence_duration_ms=500),
         condition_on_previous_text=False,       # يمنع دخوله في حلقة تكرار في المقاطع الطويلة
         hotwords=hot)
     dur = info.duration or 1
-    print(f"  المدة {hms(dur)} · اللغة {info.language}"
-          + (f" (ثقة {info.language_probability:.0%})" if a.lang == "auto" else ""), flush=True)
+    result.update(duration=dur, language=info.language)
+    log(f"  المدة {hms(dur)} · اللغة {info.language}"
+        + (f" (ثقة {info.language_probability:.0%})" if a.lang == "auto" else ""))
 
     kept, removed, prev, t0, interrupted = [], [], "", time.time(), False
+    on_progress(0, 0, 0, "")
     with open(p_timed, "w", encoding="utf-8") as ft, open(p_srt, "w", encoding="utf-8") as fs:
         try:
             for seg in segments:
@@ -187,12 +203,16 @@ def transcribe(model, src, a, hot):
                     kept.append((seg.start, seg.end, text)); prev = norm(text)
                     ft.write(f"[{hms(seg.start)} → {hms(seg.end)}] {text}\n"); ft.flush()
                     fs.write(f"{len(kept)}\n{srt_time(seg.start)} --> {srt_time(seg.end)}\n{text}\n\n"); fs.flush()
-                bar(min(seg.end / dur, 1), time.time() - t0, len(kept))
+                on_progress(min(seg.end / dur, 1), time.time() - t0, len(kept), "" if drop else text)
+                if should_stop and should_stop():
+                    interrupted = True
+                    break
         except KeyboardInterrupt:
             interrupted = True
     if not interrupted:
-        bar(1, time.time() - t0, len(kept))
-    print()
+        on_progress(1, time.time() - t0, len(kept), "")
+    if should_stop is None:        # سطر جديد بعد شريط الطرفية
+        print()
 
     # النص الكامل: فقرة جديدة عند وقفة ≥ 2 ث أو بعد ~150 كلمة
     paras, cur, words, last = [], [], 0, None
@@ -210,12 +230,15 @@ def transcribe(model, src, a, hot):
         p_rm.unlink()
 
     el = time.time() - t0
-    print(f"  {'⚠ توقف قبل النهاية' if interrupted else '✔ انتهى'} في {hms(el)}"
-          f" (أسرع من الزمن الحقيقي ×{dur / max(el, 1):.1f}) · {len(kept)} جملة"
-          + (f" · {len(removed)} حُذف/قُلّص ← {p_rm.name}" if removed else ""))
-    print(f"  {final_txt}\n  {p_timed}\n  {p_srt}", flush=True)
-    if interrupted:
+    log(f"  {'⚠ توقف قبل النهاية' if interrupted else '✔ انتهى'} في {hms(el)}"
+        f" (أسرع من الزمن الحقيقي ×{dur / max(el, 1):.1f}) · {len(kept)} جملة"
+        + (f" · {len(removed)} حُذف/قُلّص ← {p_rm.name}" if removed else ""))
+    log(f"  {final_txt}\n  {p_timed}\n  {p_srt}")
+    result.update(txt=final_txt, removed=p_rm if removed else None, sentences=len(kept),
+                  removed_count=len(removed), elapsed=el, status="stopped" if interrupted else "done")
+    if interrupted and should_stop is None:
         raise KeyboardInterrupt
+    return result
 
 
 def main():
@@ -255,7 +278,10 @@ def main():
     if not files:
         sys.exit("لا توجد ملفات للتفريغ.")
 
-    model, where = load_model(a.model, a.device)
+    try:
+        model, where = load_model(a.model, a.device)
+    except TranscribeError as e:
+        sys.exit(str(e))
     hot = hotwords(a)
     print(f"يعمل على: {where} · اللغة: {a.lang} · الملفات: {len(files)}"
           + (f"\nكلمات مساعدة: {hot[:80]}{'…' if len(hot) > 80 else ''}" if hot else ""), flush=True)
