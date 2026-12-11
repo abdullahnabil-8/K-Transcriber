@@ -104,7 +104,77 @@ def gif(n):
     print("✔ demo.gif", f"{(OUT / 'demo.gif').stat().st_size / 1e6:.1f} MB")
 
 
+# ── نسخة عمودية لحالة واتساب (1080×1920): بداية، ثماني خطوات، خاتمة ──
+REPO = "github.com/abdullahnabil-8/K-Transcriber"
+STORY_TIMES = (2.5, 3.5, 4.0)          # البداية، كل خطوة، الخاتمة (ثوانٍ)
+
+
+def nowrap(text):
+    """أسماء الملفات اللاتينية لا تنكسر بين سطرين."""
+    import re
+    return re.sub(r"[A-Za-z0-9][A-Za-z0-9._ -]*[A-Za-z0-9]", lambda m: f'<bdi style="white-space:nowrap">{m.group(0)}</bdi>', text)
+
+
+def story():
+    from PIL import Image
+    tpl = (HERE / "src" / "story.html").read_text(encoding="utf-8")
+    steps = json.loads((HERE / "src" / "steps.json").read_text(encoding="utf-8"))
+    logo = (ROOT / "assets" / "icon.png").as_uri()
+    brand = f'<div class="brand"><img src="{logo}">K-Transcriber</div>'
+    dots = lambda k: '<div class="dots">' + "".join(f'<i class="{"on" if j == k else ""}"></i>' for j in range(1, len(steps) + 1)) + "</div>"
+    pages = [f'''<div class="hero"><img class="logo" src="{logo}"><h1>K-Transcriber</h1>
+        <p class="sub">حوّل الصوت والفيديو إلى نص مكتوب، على جهازك</p>
+        <div class="pills"><div class="pill">✓ <b>مجاني</b> وبلا اشتراك</div><div class="pill">✓ ملفاتك <b>لا تُرفع</b> إلى أي مكان</div>
+        <div class="pill">✓ العربية والتركية والإنجليزية</div></div>
+        <div class="cta">طريقة الاستعمال في ٨ خطوات ←</div></div>''']
+    for i, st in enumerate(steps, 1):
+        crop = TMP / f"crop{i}.png"
+        Image.open(OUT / f"step-{i}.png").crop(tuple(st.get("crop", (120, 440, 2440, 1700)))).save(crop)
+        pages.append(f'''{brand}<div class="clay-num">{i}</div><h1>{st["title"]}</h1><p class="sub">{nowrap(st["sub"])}</p>
+            <div class="shot"><img src="{crop.as_uri()}"></div>{dots(i)}''')
+    pages.append(f'''<div class="hero"><img class="logo" src="{logo}"><h1>K-Transcriber</h1>
+        <p class="sub">مجاني لويندوز 10 أو 11</p>
+        <div class="url">{REPO}</div><p class="small">ابحث في GitHub عن K-Transcriber،<br>ثم اضغط «نزّل البرنامج لويندوز»</p></div>''')
+    pngs = []
+    for k, body in enumerate(pages):
+        page = TMP / f"story{k}.html"
+        page.write_text(tpl.replace("{{BODY}}", body).replace("{{FONTS}}", (UI / "fonts").as_uri()), encoding="utf-8")
+        png = TMP / f"story{k}.png"
+        shoot(page, png, 540, 960)
+        pngs.append(png)
+    durs = [STORY_TIMES[0]] + [STORY_TIMES[1]] * len(steps) + [STORY_TIMES[2]]
+    dest = ROOT / "release"
+    dest.mkdir(exist_ok=True)
+
+    # GIF خفيف: 540×960، ألوان قليلة، بلا حركة بين الصور
+    frames = [Image.open(p).convert("RGB").resize((540, 960), Image.LANCZOS)
+              .quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for p in pngs]
+    frames[0].save(dest / "K-Transcriber-status.gif", save_all=True, append_images=frames[1:],
+                   duration=[int(d * 1000) for d in durs], loop=0, optimize=True)
+
+    # MP4 بدقة كاملة: واتساب يحوّل GIF إلى فيديو على أي حال، والفيديو أوضح وأخف
+    import av
+    out = av.open(str(dest / "K-Transcriber-status.mp4"), "w")
+    vs = out.add_stream("libx264" if "libx264" in av.codecs_available else "h264", rate=10)
+    vs.width, vs.height, vs.pix_fmt = 1080, 1920, "yuv420p"
+    vs.options = {"crf": "26", "preset": "slow", "tune": "stillimage"}
+    for p, d in zip(pngs, durs):
+        fr = av.VideoFrame.from_image(Image.open(p).convert("RGB").resize((1080, 1920), Image.LANCZOS))
+        for _ in range(round(d * 10)):
+            for pkt in vs.encode(fr):
+                out.mux(pkt)
+    for pkt in vs.encode():
+        out.mux(pkt)
+    out.close()
+    for f in ("K-Transcriber-status.gif", "K-Transcriber-status.mp4"):
+        print("✔", f, f"{(dest / f).stat().st_size / 1e6:.1f} MB")
+    print(f"المدة {sum(durs):.0f} ث")
+
+
 if __name__ == "__main__":
-    app_shots()
-    gif(cards())
+    if "--story" in sys.argv:          # من صور الخطوات الموجودة، دون إعادة تصويرها
+        story()
+    else:
+        app_shots()
+        gif(cards())
     shutil.rmtree(TMP, ignore_errors=True)
