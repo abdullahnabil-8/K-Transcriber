@@ -1,4 +1,4 @@
-"""مُفرِّغ — واجهة سطح المكتب (ويندوز) فوق transcribe.py.
+"""K-Transcriber — واجهة سطح المكتب (ويندوز) فوق transcribe.py.
 
 التشغيل أثناء التطوير:   python app.py
 البناء إلى exe:          build.bat
@@ -209,7 +209,7 @@ def bind(window, api):
 
 
 def selftest(path, model="small"):
-    """فحص النسخة المبنية بلا واجهة:  Mufarrigh.exe --selftest ملف.mp3  ← selftest.json بجانب الملف."""
+    """فحص النسخة المبنية بلا واجهة:  K-Transcriber.exe --selftest ملف.mp3  ← selftest.json بجانب الملف."""
     api, evs = Api(), []
     api._emit = lambda **ev: evs.append(ev)
     api._run([dict(id=1, path=path, force=True)], dict(lang="ar", model=model))
@@ -222,10 +222,10 @@ def main():
         return selftest(sys.argv[2], *sys.argv[3:4])
     api = Api()
     window = webview.create_window(
-        "مُفرِّغ — تفريغ الصوت إلى نص", url=str(RES / "ui" / "index.html"), js_api=api,
+        "K-Transcriber — تفريغ الصوت إلى نص", url=str(RES / "ui" / "index.html"), js_api=api,
         width=1080, height=780, min_size=(900, 680), background_color="#F6F4EF", text_select=True)
     api._window = window
-    webview.start(bind, (window, api), debug=bool(os.environ.get("MUFARRIGH_DEBUG")))
+    webview.start(bind, (window, api), debug=bool(os.environ.get("KTRANSCRIBER_DEBUG")))
     api._stop_flag.set()
 
 

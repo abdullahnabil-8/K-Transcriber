@@ -1,5 +1,5 @@
 #!/bin/sh
-# تثبيت مُفرِّغ الصوت على ماك ولينكس (مرة واحدة):   sh install.sh
+# تثبيت K-Transcriber على ماك ولينكس (مرة واحدة):   sh install.sh
 cd "$(dirname "$0")" || exit 1
 if ! command -v python3 >/dev/null 2>&1; then
   echo "Python 3 غير مثبت. ماك: python.org أو  brew install python   ·  لينكس: sudo apt install python3 python3-venv"
