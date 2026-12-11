@@ -23,6 +23,7 @@ MODELS = {
     "large-v3": "Systran/faster-whisper-large-v3",
     "small": "Systran/faster-whisper-small",
 }
+MODEL_SIZES = {"turbo": 1.62e9, "large-v3": 3.09e9, "small": 0.48e9}   # بالبايت، تقريبًا
 MODEL_FILES = ["config.json", "preprocessor_config.json", "model.bin", "tokenizer.json", "vocabulary.*"]
 
 
@@ -90,6 +91,22 @@ class Api:
         ct, has_gpu = T.gpu_compute_type()
         cached = {k: self._cached_path(r) is not None for k, r in MODELS.items()}
         return dict(gpu=bool(ct), old_gpu=has_gpu and not ct, cached=cached)
+
+    def model_plan(self, key):
+        """ما يُعرض للمستخدم قبل التنزيل: هل النموذج منزَّل، وحجمه، ومكانه، والمساحة الفارغة."""
+        import shutil
+        from huggingface_hub import constants
+        repo = MODELS[key]
+        cache = Path(constants.HF_HUB_CACHE)
+        probe = cache
+        while not probe.exists() and probe.parent != probe:
+            probe = probe.parent
+        try:
+            free = shutil.disk_usage(probe).free
+        except Exception:
+            free = None
+        return dict(cached=self._cached_path(repo) is not None, size=MODEL_SIZES[key],
+                    folder=str(cache), free=free, source="huggingface.co/" + repo)
 
     # ── النموذج: تنزيل بنسبة تقدّم ثم تحميل ──
     @staticmethod

@@ -162,6 +162,32 @@ textarea::placeholder{color:var(--ink3)}
   padding:14px 22px;max-width:620px;font-size:14px;font-weight:500;line-height:1.7;transition:all .25s ease;display:flex;gap:10px;align-items:flex-start}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast.err{color:var(--err)}
+/* نافذة ما قبل التنزيل */
+.veil{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(21,26,46,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.veil.show{display:grid;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dlg{width:600px;max-width:calc(100vw - 60px);max-height:calc(100vh - 60px);overflow-y:auto;padding:30px 32px 26px;animation:rise .25s ease}
+@keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+.dlg .top{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.dlg .ic{width:60px;height:60px;border-radius:20px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(160deg,#5466CC,var(--main) 55%,var(--main-d));
+  box-shadow:0 14px 26px var(--main-shadow),inset 5px 7px 12px rgba(255,255,255,.32),inset -5px -7px 14px rgba(0,0,0,.22)}
+.dlg h2{font-size:23px;font-weight:700}
+.dlg .lead{font-size:15px;color:var(--ink2);margin-top:2px}
+.facts{display:flex;flex-direction:column;gap:10px;margin:20px 0 16px}
+.fact{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:12px 14px}
+.fact .fi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#fff;color:var(--main);
+  box-shadow:0 6px 12px var(--main-soft),inset 2px 3px 6px #fff,inset -3px -4px 8px rgba(13,25,40,.07)}
+.fact b{display:block;font-size:14.5px;font-weight:600;margin-bottom:1px}
+.fact span{font-size:13.5px;color:var(--ink2);line-height:1.65}
+.fact .path{direction:ltr;unicode-bidi:isolate;font-size:12.5px;color:var(--ink3);word-break:break-all;display:inline}
+.fact.bad b,.fact.bad span{color:var(--err)}
+.lite{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--ink2);
+  padding:10px 4px 2px;border-top:1.5px dashed rgba(57,73,171,.15)}
+.dlg .btns{display:flex;gap:12px;margin-top:20px}
+.dlg .btns .clay{flex:1;padding:14px;font-size:16px}
+.dlg .btns .clay-light{padding:14px 26px;font-size:15px}
+.dlg .btns button:disabled{filter:grayscale(.6) opacity(.5);cursor:default;transform:none}
 </style>
 </head>
 <body>
@@ -258,6 +284,33 @@ textarea::placeholder{color:var(--ink3)}
 
 <div class="toast glass-sm" id="toast"></div>
 
+<div class="veil" id="veil">
+  <div class="dlg glass" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="top">
+      <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></div>
+      <div>
+        <h2 id="dlgTitle">قبل أن تبدأ</h2>
+        <p class="lead">أول مرة فقط، يحتاج البرنامج إلى تنزيل نموذج التفريغ من الإنترنت.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact glass-sm"><div class="fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></div>
+        <div><b id="fModel"></b><span id="fTime"></span></div></div>
+      <div class="fact glass-sm"><div class="fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.3a5 5 0 0 1 6 0M3 3l18 18"/></svg></div>
+        <div><b>مرة واحدة، ثم بلا إنترنت</b><span>بعد التنزيل يعمل البرنامج دون اتصال. وإن انقطع الإنترنت أثناء التنزيل، يكمل من حيث توقف.</span></div></div>
+      <div class="fact glass-sm"><div class="fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+        <div><b>ملفاتك لا تُرفع</b><span>يُنزَّل النموذج إلى جهازك فقط، والتفريغ كله يجري عندك. لا يُرسَل أي صوت أو نص إلى الإنترنت.</span></div></div>
+      <div class="fact glass-sm" id="fDiskRow"><div class="fi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div><b id="fDisk"></b><span>يُحفظ في: <span class="path" id="fPath"></span></span></div></div>
+    </div>
+    <div class="lite" id="liteRow"><span>الإنترنت بطيء أو الجهاز ضعيف؟</span><button class="clay-light btn-s" onclick="useLite()">استعمل «خفيف» بدلًا منه (480 MB)</button></div>
+    <div class="btns">
+      <button class="clay" id="dlgGo" onclick="confirmPlan()">نزّل النموذج وابدأ التفريغ</button>
+      <button class="clay-light" onclick="closePlan()">ليس الآن</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const ICON = {
   audio:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3949AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
@@ -282,7 +335,7 @@ function loadPrefs(){
   try{ const p = JSON.parse(localStorage.getItem('prefs')||'{}');
     if(p.lang) S.lang=p.lang; if(p.model) S.model=p.model; if(p.hot) $('hot').value=p.hot; }catch(e){}
 }
-function savePrefs(){ localStorage.setItem('prefs', JSON.stringify({lang:S.lang, model:S.model, hot:$('hot').value})); }
+function savePrefs(){ try{ localStorage.setItem('prefs', JSON.stringify({lang:S.lang, model:S.model, hot:$('hot').value})); }catch(e){} }
 function paintOpts(){
   document.querySelectorAll('#langs .opt').forEach(b => b.classList.toggle('on', b.dataset.v===S.lang));
   document.querySelectorAll('#models .model').forEach(b => {
@@ -391,9 +444,44 @@ function updateStart(){
 }
 
 /* ── التشغيل ── */
+const MODEL_NAME = {turbo:'سريع ودقيق', 'large-v3':'الأدق', small:'خفيف'};
+const gb = b => (b/1e9).toFixed(b < 1e9 ? 2 : 1) + ' GB';
+
 async function toggleRun(){
   if(S.running){ api().stop(); $('startText').textContent='يتوقف بعد الجملة الحالية…'; $('startBtn').disabled=true; return; }
-  const todo = pending(); if(!todo.length) return;
+  if(!pending().length) return;
+  const plan = await api().model_plan(S.model);
+  if(!plan.cached) return showPlan(plan);
+  runNow();
+}
+
+/* نافذة ما قبل التنزيل */
+function showPlan(plan){
+  const mins = Math.max(1, Math.round(plan.size * 8 / 50e6 / 60));
+  $('fModel').innerHTML = `النموذج: «${MODEL_NAME[S.model]}» · <bdi dir="ltr">${gb(plan.size)}</bdi>`;
+  $('fTime').textContent = `مدة التنزيل حسب سرعة الإنترنت: قرابة ${mins===1 ? 'دقيقة واحدة' : mins===2 ? 'دقيقتين' : mins<=10 ? mins+' دقائق' : mins+' دقيقة'} على اتصال 50 ميغابت.`;
+  $('fPath').textContent = plan.folder;
+  const enough = plan.free == null || plan.free > plan.size * 1.1;
+  $('fDiskRow').classList.toggle('bad', !enough);
+  $('fDisk').innerHTML = plan.free == null ? 'مكان الحفظ'
+    : enough ? `المساحة الفارغة عندك: <bdi dir="ltr">${gb(plan.free)}</bdi>`
+             : `المساحة غير كافية: الفارغ <bdi dir="ltr">${gb(plan.free)}</bdi> والمطلوب <bdi dir="ltr">${gb(plan.size*1.1)}</bdi>`;
+  $('dlgGo').disabled = !enough;
+  $('liteRow').style.display = S.model==='small' ? 'none' : 'flex';
+  $('veil').classList.add('show');
+  $('dlgGo').focus();
+}
+function closePlan(){ $('veil').classList.remove('show'); }
+function confirmPlan(){ closePlan(); runNow(); }
+async function useLite(){
+  S.model='small'; paintOpts(); savePrefs();
+  const plan = await api().model_plan('small');
+  if(plan.cached){ closePlan(); runNow(); } else showPlan(plan);
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePlan(); });
+
+async function runNow(){
+  const todo = pending(); if(!todo.length || S.running) return;
   S.running = true; render();
   const ok = await api().start(todo.map(x => ({id:x.id, path:x.path, force:!!x.force})),
                                {lang:S.lang, model:S.model, hot:$('hot').value});
